@@ -1,51 +1,51 @@
 # translate-basic-for-mobile
 
-Ứng dụng dịch thuật mẫu cho điện thoại, gồm app **C# .NET MAUI**, API **ASP.NET Core C#** tích hợp Azure Translator, cùng thư viện tiện ích native **C và C++**.
+Un exemple d’application mobile de traduction, construit avec une application **C# .NET MAUI**, une API **C# ASP.NET Core** intégrée à Azure Translator et des bibliothèques natives **C/C++**.
 
-> Đây là nền tảng khởi đầu có thể chạy và mở rộng, không phải bộ dịch chạy hoàn toàn ngoại tuyến. Khả năng dịch phụ thuộc Azure Translator và các ngôn ngữ dịch vụ hỗ trợ.
+> Il s’agit d’une plateforme initiale exécutable et extensible, mais pas d’un système de traduction entièrement hors ligne. Les capacités de traduction dépendent d’Azure Translator et des langues prises en charge par ce service.
 
-## Cấu trúc
+## Structure du projet
 
 ```text
 src/
-  TranslateBasic.Api/       ASP.NET Core API; giữ Azure key ở phía server
-  TranslateBasic.Mobile/    App .NET MAUI cho Android/iOS/macOS
+  TranslateBasic.Api/       API ASP.NET Core ; conserve la clé Azure côté serveur
+  TranslateBasic.Mobile/    Application .NET MAUI pour Android/iOS/macOS
 native/
-  C/                        Hàm C xử lý khoảng trắng ASCII
-  Cpp/                      Wrapper C++ gọi thư viện C
+  C/                        Fonctions C pour traiter les espaces ASCII
+  Cpp/                      Wrapper C++ appelant la bibliothèque C
 ```
 
-## Chạy API
+## Exécuter l’API
 
-Cần .NET 8 SDK. Tạo Azure Translator resource và cấu hình các biến môi trường trên máy chạy API:
+Installez le SDK .NET 8. Créez une ressource Azure Translator et configurez les variables d’environnement suivantes sur la machine exécutant l’API :
 
 ```bash
 # Linux/macOS
-export AZURE_TRANSLATOR_KEY="<your-key>"
-export AZURE_TRANSLATOR_REGION="<your-resource-region>"
+export AZURE_TRANSLATOR_KEY="<votre-clé>"
+export AZURE_TRANSLATOR_REGION="<région-de-votre-ressource>"
 export AZURE_TRANSLATOR_ENDPOINT="https://api.cognitive.microsofttranslator.com/translate"
 dotnet run --project src/TranslateBasic.Api --urls http://0.0.0.0:5080
 ```
 
-PowerShell:
+PowerShell :
 
 ```powershell
-$env:AZURE_TRANSLATOR_KEY = "<your-key>"
-$env:AZURE_TRANSLATOR_REGION = "<your-resource-region>"
+$env:AZURE_TRANSLATOR_KEY = "<votre-clé>"
+$env:AZURE_TRANSLATOR_REGION = "<région-de-votre-ressource>"
 $env:AZURE_TRANSLATOR_ENDPOINT = "https://api.cognitive.microsofttranslator.com/translate"
 dotnet run --project src/TranslateBasic.Api --urls http://0.0.0.0:5080
 ```
 
-Không commit Azure key vào Git hoặc nhúng nó trong app điện thoại. API này dùng HTTPS khi triển khai thật; HTTP ở trên chỉ dành cho phát triển trong mạng cục bộ.
+Ne validez jamais la clé Azure dans Git et ne l’intégrez pas dans l’application mobile. L’API doit utiliser HTTPS en production ; la commande HTTP ci-dessus est destinée uniquement au développement local.
 
-## Chạy app điện thoại
+## Exécuter l’application mobile
 
-Mở `src/TranslateBasic.Mobile/TranslateBasic.Mobile.csproj` bằng Visual Studio đã cài workload .NET MAUI, chọn Android hoặc iOS rồi chạy. Trong app, đặt API URL trỏ tới máy chủ API:
+Ouvrez `src/TranslateBasic.Mobile/TranslateBasic.Mobile.csproj` dans Visual Studio avec la charge de travail .NET MAUI installée. Sélectionnez Android ou iOS, puis lancez l’application. Configurez dans l’application l’URL de l’API afin qu’elle pointe vers le serveur API :
 
-- Android Emulator: `http://10.0.2.2:5080`
-- Điện thoại thật: `http://<LAN-IP-của-máy-chạy-API>:5080`
+- Émulateur Android : `http://10.0.2.2:5080`
+- Téléphone physique : `http://<adresse-IP-LAN-de-la-machine-API>:5080`
 
-Để phát hành, cấu hình API URL HTTPS phù hợp. Mẫu này không lưu Azure key trên thiết bị.
+Pour les versions de publication, utilisez une URL API HTTPS adaptée. Cet exemple ne stocke pas la clé Azure sur l’appareil.
 
 ## API
 
@@ -53,31 +53,31 @@ Mở `src/TranslateBasic.Mobile/TranslateBasic.Mobile.csproj` bằng Visual Stud
 
 ```json
 {
-  "text": "Xin chào",
+  "text": "Xin chao",
   "sourceLanguage": "vi",
   "targetLanguage": "en"
 }
 ```
 
-Dùng `auto` làm `sourceLanguage` để Azure tự nhận diện. Kết quả:
+Utilisez `auto` comme `sourceLanguage` pour demander à Azure de détecter automatiquement la langue source. Exemple de résultat :
 
 ```json
 { "translatedText": "Hello" }
 ```
 
-## Biên dịch thư viện C/C++
+## Compiler la bibliothèque C/C++
 
-Cần CMake và compiler C/C++:
+CMake et un compilateur C/C++ sont nécessaires :
 
 ```bash
 cmake -S native -B native/build
 cmake --build native/build
 ```
 
-Thư viện C++ dùng hàm trim của thư viện C. Đây là ví dụ native độc lập; chưa được nối vào app MAUI.
+La bibliothèque C++ utilise la fonction de suppression des espaces de la bibliothèque C. Il s’agit d’un exemple natif autonome qui n’est pas encore relié à l’application MAUI.
 
-## Giới hạn và hướng mở rộng
+## Limitations et améliorations futures
 
-- Ngôn ngữ được hỗ trợ và chất lượng dịch do Azure Translator quyết định.
-- C và C++ hiện cung cấp ví dụ xử lý chuỗi native; app dịch gọi API C#.
-- Có thể mở rộng thêm nhận dạng/đọc giọng nói, lịch sử dịch, xác thực người dùng, giới hạn tốc độ và kiểm thử tự động.
+- Les langues prises en charge et la qualité des traductions dépendent d’Azure Translator.
+- C et C++ fournissent actuellement des exemples natifs de traitement de chaînes ; les appels de traduction sont gérés par l’API C#.
+- Les évolutions possibles comprennent la reconnaissance vocale, la synthèse vocale, l’historique des traductions, l’authentification, la limitation du débit et les tests automatisés.

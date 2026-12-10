@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#10131c"><title>Translate Basic · Assistant</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header><span class="brand">✦ Translate Basic</span><button id="settings" class="icon-button" aria-label="Cài đặt">⚙</button></header>
+  <main>
+    <section id="welcome" class="welcome"><p class="eyebrow">TRỢ LÝ DỊCH ĐA NĂNG</p><h1>Dịch những gì<br>bạn đang thấy.</h1><p>Chọn cách bạn muốn bắt đầu. Hình ảnh và tài liệu được xử lý trên thiết bị trước khi gửi nội dung dịch.</p></section>
+    <section class="quick-actions" aria-label="Tính năng">
+      <button data-action="screen" class="action-card"><span class="action-icon">▣</span><b>Màn hình</b><small>Chọn màn hình để dịch</small></button>
+      <button data-action="camera" class="action-card"><span class="action-icon">◉</span><b>Máy ảnh</b><small>Chụp và dịch văn bản</small></button>
+      <button data-action="speech" class="action-card"><span class="action-icon">◖))</span><b>Nói</b><small>Giao tiếp hai chiều</small></button>
+      <button data-action="document" class="action-card"><span class="action-icon">▤</span><b>Tài liệu</b><small>Ảnh, PDF, DOCX, TXT</small></button>
+    </section>
+    <section class="translator">
+      <label for="api-url">Địa chỉ API</label><input id="api-url" type="url" value="http://10.0.2.2:5080" autocomplete="url">
+      <div class="language-row"><label>Nguồn<select id="source-language"><option value="auto">Tự nhận diện</option><option value="en">English</option><option value="vi">Tiếng Việt</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="fr">Français</option><option value="es">Español</option><option value="zh-Hans">中文</option></select></label><button id="swap" class="swap" aria-label="Đổi ngôn ngữ">⇄</button><label>Đích<select id="target-language"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="fr">Français</option><option value="es">Español</option><option value="zh-Hans">中文</option></select></label></div>
+      <label for="source-text">Văn bản cần dịch</label><textarea id="source-text" maxlength="5000" placeholder="Nhập hoặc trích xuất văn bản từ ảnh/tài liệu…"></textarea>
+      <button id="translate" class="primary">Dịch văn bản</button><p id="status" role="status" aria-live="polite">Sẵn sàng</p>
+      <article id="result" class="result" hidden><p class="eyebrow">BẢN DỊCH</p><div id="translated-text"></div><button id="speak-result" class="secondary">▶ Đọc bản dịch</button></article>
+      <article id="conversation" class="result" hidden><p class="eyebrow">GIAO TIẾP</p><div id="conversation-text"></div></article>
+    </section>
+  </main>
+  <button id="edge-dock" class="edge-dock" aria-label="Mở trợ lý dịch">✦</button>
+  <nav id="dock-menu" class="dock-menu" hidden aria-label="Lối tắt trợ lý"><button data-action="screen">▣<span>Màn hình</span></button><button data-action="camera">◉<span>Máy ảnh</span></button><button data-action="speech">◖<span>Nói</span></button><button data-action="document">▤<span>Tài liệu</span></button></nav>
+  <section id="sheet" class="sheet" hidden role="dialog" aria-modal="true"><div class="sheet-handle"></div><div class="sheet-head"><h2 id="sheet-title">Trợ lý</h2><button id="close-sheet" class="icon-button" aria-label="Đóng">×</button></div><div id="sheet-content"></div></section>
+  <input id="camera-input" type="file" accept="image/*" capture="environment" hidden><input id="document-input" type="file" accept="image/*,.pdf,.docx,.txt,.md" hidden>
+  <canvas id="work-canvas" hidden></canvas>
+  <script type="module" src="js/app.js"></script>
+</body></html>

@@ -1,0 +1,20 @@
+services:
+  translate-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: translate-basic-api:local
+    ports:
+      - "${TRANSLATE_PORT:-5080}:8080"
+    environment:
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ASPNETCORE_ENVIRONMENT: Production
+      AZURE_TRANSLATOR_KEY: ${AZURE_TRANSLATOR_KEY:?Set AZURE_TRANSLATOR_KEY in your environment or .env file}
+      AZURE_TRANSLATOR_REGION: ${AZURE_TRANSLATOR_REGION:?Set AZURE_TRANSLATOR_REGION in your environment or .env file}
+      AZURE_TRANSLATOR_ENDPOINT: ${AZURE_TRANSLATOR_ENDPOINT:-https://api.cognitive.microsofttranslator.com/translate}
+      AZURE_TRANSLATOR_LANGUAGES_ENDPOINT: ${AZURE_TRANSLATOR_LANGUAGES_ENDPOINT:-https://api.cognitive.microsofttranslator.com/languages}
+      AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+      AZURE_OPENAI_DEPLOYMENT: ${AZURE_OPENAI_DEPLOYMENT:-}
+      AZURE_OPENAI_KEY: ${AZURE_OPENAI_KEY:-}
+      AZURE_OPENAI_API_VERSION: ${AZURE_OPENAI_API_VERSION:-2024-10-21}
+    restart: unless-stopped

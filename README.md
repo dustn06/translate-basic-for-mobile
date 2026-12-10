@@ -1,83 +1,120 @@
 # translate-basic-for-mobile
 
-Un exemple d’application mobile de traduction, construit avec une application **C# .NET MAUI**, une API **C# ASP.NET Core** intégrée à Azure Translator et des bibliothèques natives **C/C++**.
+A mobile translation app built with **.NET MAUI**, an **ASP.NET Core API**, Azure Translator, and native C/C++ utilities. The repository also contains a TypeScript-powered responsive web interface and a standalone Swift iOS speech module.
 
-> Il s’agit d’une plateforme initiale exécutable et extensible, mais pas d’un système de traduction entièrement hors ligne. Les capacités de traduction dépendent d’Azure Translator et des langues prises en charge par ce service.
+> Translation availability depends on the configured provider and subscription. This app uses Azure Translator, not Google Translate, and does not guarantee parity with Google's language list. The web client loads the provider's currently supported translation languages dynamically.
 
-## Structure du projet
+## Project structure
 
 ```text
 src/
-  TranslateBasic.Api/       API ASP.NET Core ; conserve la clé Azure côté serveur
-  TranslateBasic.Mobile/    Application .NET MAUI pour Android/iOS/macOS
+  TranslateBasic.Api/       ASP.NET Core API and hosted web client
+    web/src/app.ts          TypeScript web application source
+    wwwroot/                Static web client served by ASP.NET Core
+  TranslateBasic.Mobile/    .NET MAUI app for Android/iOS/Mac Catalyst
+  TranslateBasic.SpeechBinding/ iOS binding for the Swift speech XCFramework
 native/
-  C/                        Fonctions C pour traiter les espaces ASCII
-  Cpp/                      Wrapper C++ appelant la bibliothèque C
+  C/, Cpp/                  Native text utilities
+  Swift/                    Swift Package and Objective-C bridge for iOS speech
+Dockerfile                  Container image for the API and web client
+compose.yaml                Local container orchestration
 ```
 
-## Exécuter l’API
+## Run with Docker Compose
 
-Installez le SDK .NET 8. Créez une ressource Azure Translator et configurez les variables d’environnement suivantes sur la machine exécutant l’API :
+Install Docker with the Compose plugin. Provide the required Azure Translator credentials through your shell or a local `.env` file in the repository root. Do not commit `.env` or provider keys.
+
+```dotenv
+AZURE_TRANSLATOR_KEY=your-translator-key
+AZURE_TRANSLATOR_REGION=your-resource-region
+# Optional: enables the AI help button when all three Azure OpenAI values are configured.
+AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com/
+AZURE_OPENAI_DEPLOYMENT=your-deployment-name
+AZURE_OPENAI_KEY=your-server-side-key
+```
+
+Start the API and web client:
 
 ```bash
-# Linux/macOS
-export AZURE_TRANSLATOR_KEY="<votre-clé>"
-export AZURE_TRANSLATOR_REGION="<région-de-votre-ressource>"
+docker compose up --build
+```
+
+Open `http://localhost:5080`. To use another host port, set `TRANSLATE_PORT` (for example, `TRANSLATE_PORT=8085 docker compose up --build`). The container listens on port 8080 internally and runs as the non-root application user supplied by the official .NET runtime image.
+
+The compose configuration requires `AZURE_TRANSLATOR_KEY` and `AZURE_TRANSLATOR_REGION`. AI credentials are optional; without them, the `/assist` endpoint responds that AI assistance is not configured. For production, provide secrets through your deployment platform's secret manager instead of a committed `.env` file, terminate HTTPS at a trusted reverse proxy or platform ingress, and restrict network access as appropriate.
+
+To build and run without Compose:
+
+```bash
+docker build -f Dockerfile -t translate-basic-api .
+docker run --rm -p 5080:8080 \
+  -e AZURE_TRANSLATOR_KEY="$AZURE_TRANSLATOR_KEY" \
+  -e AZURE_TRANSLATOR_REGION="$AZURE_TRANSLATOR_REGION" \
+  translate-basic-api
+```
+
+## Run the API without Docker
+
+Install the .NET 8 SDK. Create an Azure Translator resource and configure the API host:
+
+```bash
+export AZURE_TRANSLATOR_KEY="<your-key>"
+export AZURE_TRANSLATOR_REGION="<your-resource-region>"
 export AZURE_TRANSLATOR_ENDPOINT="https://api.cognitive.microsofttranslator.com/translate"
 dotnet run --project src/TranslateBasic.Api --urls http://0.0.0.0:5080
 ```
 
-PowerShell :
+Open `http://localhost:5080`. `GET /languages` exposes the provider's translation language list, and `POST /translate` performs translations. Use `auto` as source language for provider-side detection. Never put provider keys in the browser or commit them to Git.
 
-```powershell
-$env:AZURE_TRANSLATOR_KEY = "<votre-clé>"
-$env:AZURE_TRANSLATOR_REGION = "<région-de-votre-ressource>"
-$env:AZURE_TRANSLATOR_ENDPOINT = "https://api.cognitive.microsofttranslator.com/translate"
-dotnet run --project src/TranslateBasic.Api --urls http://0.0.0.0:5080
+## TypeScript web UI, speech input, and history
+
+The web client source is `src/TranslateBasic.Api/web/src/app.ts`; its checked-in JavaScript is `src/TranslateBasic.Api/wwwroot/app.js`. Rebuild it with Node.js and TypeScript:
+
+```bash
+cd src/TranslateBasic.Api/web
+npm install
+npm run build
 ```
 
-Ne validez jamais la clé Azure dans Git et ne l’intégrez pas dans l’application mobile. L’API doit utiliser HTTPS en production ; la commande HTTP ci-dessus est destinée uniquement au développement local.
+The responsive interface includes dynamic language selection, source auto-detection, language swap, recent history in browser local storage, copy, speech playback, dictation through the browser Web Speech API, and keyboard translation (`Ctrl/⌘ + Enter`). Microphone input requires browser support and permission; speech recognition generally requires HTTPS or localhost.
 
-## Exécuter l’application mobile
+## Optional AI translation assistance
 
-Ouvrez `src/TranslateBasic.Mobile/TranslateBasic.Mobile.csproj` dans Visual Studio avec la charge de travail .NET MAUI installée. Sélectionnez Android ou iOS, puis lancez l’application. Configurez dans l’application l’URL de l’API afin qu’elle pointe vers le serveur API :
+The **AI help** button asks for a concise explanation of nuance and natural alternatives for the current translation using an Azure OpenAI deployment. Configure these environment variables on the API server:
 
-- Émulateur Android : `http://10.0.2.2:5080`
-- Téléphone physique : `http://<adresse-IP-LAN-de-la-machine-API>:5080`
+```bash
+export AZURE_OPENAI_ENDPOINT="https://<resource-name>.openai.azure.com/"
+export AZURE_OPENAI_DEPLOYMENT="<deployment-name>"
+export AZURE_OPENAI_KEY="<server-side-key>"
+# Optional; default: 2024-10-21
+export AZURE_OPENAI_API_VERSION="2024-10-21"
+```
 
-Pour les versions de publication, utilisez une URL API HTTPS adaptée. Cet exemple ne stocke pas la clé Azure sur l’appareil.
+If not configured, `/assist` returns `503` and the UI explains that AI help is unavailable. Translation text sent to AI is processed by the configured AI provider. Avoid submitting confidential content unless your provider and deployment are approved for it. AI output can be inaccurate and should be checked for important uses.
 
-## API
+## Swift iOS speech module
+
+The Swift Speech package now includes an Objective-C-compatible bridge and a .NET iOS binding project. On macOS with Xcode, run `bash native/Swift/scripts/build-xcframework.sh`, then build the MAUI app for `net8.0-ios`. The MAUI project automatically enables the binding when the generated XCFramework exists. The native **Nói để nhập** control requests speech and microphone access and places recognized text in the source field. See `native/Swift/README.md` for build details and platform limitations. The generated XCFramework is a local build artifact and is not committed.
+
+## Run the mobile app
+
+Open `src/TranslateBasic.Mobile/TranslateBasic.Mobile.csproj` in Visual Studio with the .NET MAUI workload installed. Select Android, iOS, or Mac Catalyst and run. Use `http://10.0.2.2:5080` for an Android emulator or the API host's LAN address on a physical device. Use HTTPS for production.
+
+## API example
 
 `POST /translate`
 
 ```json
-{
-  "text": "Xin chao",
-  "sourceLanguage": "vi",
-  "targetLanguage": "en"
-}
+{ "text": "Xin chao", "sourceLanguage": "auto", "targetLanguage": "en" }
 ```
 
-Utilisez `auto` comme `sourceLanguage` pour demander à Azure de détecter automatiquement la langue source. Exemple de résultat :
+Response: `{ "translatedText": "Hello" }`
 
-```json
-{ "translatedText": "Hello" }
-```
+## Build native C/C++ utilities
 
-## Compiler la bibliothèque C/C++
-
-CMake et un compilateur C/C++ sont nécessaires :
+Requires CMake and a C/C++ compiler:
 
 ```bash
 cmake -S native -B native/build
 cmake --build native/build
 ```
-
-La bibliothèque C++ utilise la fonction de suppression des espaces de la bibliothèque C. Il s’agit d’un exemple natif autonome qui n’est pas encore relié à l’application MAUI.
-
-## Limitations et améliorations futures
-
-- Les langues prises en charge et la qualité des traductions dépendent d’Azure Translator.
-- C et C++ fournissent actuellement des exemples natifs de traitement de chaînes ; les appels de traduction sont gérés par l’API C#.
-- Les évolutions possibles comprennent la reconnaissance vocale, la synthèse vocale, l’historique des traductions, l’authentification, la limitation du débit et les tests automatisés.

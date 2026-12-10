@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-ios</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsBindingProject>true</IsBindingProject>
+    <RootNamespace>TranslateBasicSpeechBinding</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <NativeReference Include="../../native/Swift/artifacts/TranslateBasicSpeech.xcframework">
+      <Kind>Framework</Kind>
+      <SmartLink>true</SmartLink>
+    </NativeReference>
+  </ItemGroup>
+</Project>

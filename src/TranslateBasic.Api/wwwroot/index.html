@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f8fafc" />
+    <meta name="description" content="A mobile-first translation workspace with phrase cards, speech input, and optional AI grammar tips." />
+    <title>Lingua — words connect us</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Lingua home"><span class="brand-mark" aria-hidden="true">↗</span><span>lingua<span class="brand-dot">.</span></span></a>
+        <span class="topbar-note"><span class="online-dot"></span> Your personal translation space</span>
+      </header>
+      <main>
+        <section class="intro"><div class="eyebrow">✳ &nbsp;A little closer, in every language</div><h1>Words connect us<span class="title-period">.</span></h1><p>Translate a thought. Explore how it works.</p></section>
+        <section class="workspace" aria-label="Translation workspace">
+          <div class="language-bar">
+            <label class="language-field"><span class="sr-only">Translate from</span><select id="source-language" aria-label="Translate from"><option value="auto">Detect language</option></select></label>
+            <button class="swap-button" id="swap-languages" type="button" aria-label="Swap languages" title="Swap languages">⇄</button>
+            <label class="language-field target-field"><span class="sr-only">Translate to</span><select id="target-language" aria-label="Translate to"><option value="vi">Vietnamese</option></select></label>
+          </div>
+          <div class="composer">
+            <div class="composer-heading"><label for="source-text">Your text</label><button id="dictation-button" class="quiet-button" type="button" aria-label="Speak to enter text">🎙 <span>Speak</span></button></div>
+            <textarea id="source-text" maxlength="5000" placeholder="Type, paste, or speak a sentence…" spellcheck="true"></textarea>
+            <div class="composer-footer"><span id="char-count">0 / 5,000</span><span class="shortcut-hint">Ctrl / ⌘ + Enter</span></div>
+          </div>
+          <div class="cards-heading"><div><span class="section-kicker">YOUR TRANSLATION</span><h2>Explore each phrase</h2></div><span class="tap-hint">Tap a grammar tip to learn more</span></div>
+          <div id="translated-text" class="phrase-list" aria-live="polite" aria-label="Translation phrase cards"><p class="empty-state">Your translated phrase cards will appear here.</p></div>
+          <section id="assistant-panel" class="assistant-panel" aria-label="AI translation assistance" hidden><div class="assistant-heading"><span>✦ AI grammar &amp; nuance</span><button id="close-assistant" type="button" aria-label="Close AI notes">×</button></div><div id="assistant-output" class="assistant-output" aria-live="polite"></div><p class="assistant-disclaimer">AI tips may be inaccurate. Double-check important translations.</p></section>
+          <div class="workspace-bottom"><p id="status" class="status" role="status">Loading supported languages…</p></div>
+        </section>
+        <section class="history-section" aria-labelledby="history-title"><div class="section-heading"><div><div class="section-kicker">PICK UP WHERE YOU LEFT OFF</div><h2 id="history-title">Recent translations</h2></div><button id="clear-history" class="clear-button" type="button">Clear history</button></div><div id="history-list" class="history-list"></div></section>
+      </main>
+      <footer class="footer"><span>Made for curious minds.</span><span>Translation provided by your configured service.</span></footer>
+      <nav class="action-dock" aria-label="Translation actions">
+        <button id="paste-button" class="dock-action secondary-action" type="button"><span class="action-icon">▣</span><span>Paste</span></button>
+        <button id="translate-button" class="dock-action translate-button" type="button" disabled><span class="action-icon">↗</span><span>Translate</span></button>
+        <button id="speak-button" class="dock-action secondary-action" type="button"><span class="action-icon">♫</span><span>Listen</span></button>
+        <button id="copy-button" class="dock-action secondary-action" type="button"><span class="action-icon">▢</span><span>Copy</span></button>
+      </nav>
+    </div>
+  </body>
+</html>

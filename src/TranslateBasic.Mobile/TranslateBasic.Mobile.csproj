@@ -12,4 +12,10 @@
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0-ios' and Exists('$(MSBuildThisFileDirectory)../../native/Swift/artifacts/TranslateBasicSpeech.xcframework')">
+    <DefineConstants>$(DefineConstants);SWIFT_SPEECH_BINDING</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-ios' and Exists('$(MSBuildThisFileDirectory)../../native/Swift/artifacts/TranslateBasicSpeech.xcframework')">
+    <ProjectReference Include="../TranslateBasic.SpeechBinding/TranslateBasic.SpeechBinding.csproj" />
+  </ItemGroup>
 </Project>

@@ -12,9 +12,10 @@ src/
     web/src/app.ts          TypeScript web application source
     wwwroot/                Static web client served by ASP.NET Core
   TranslateBasic.Mobile/    .NET MAUI app for Android/iOS/Mac Catalyst
+  TranslateBasic.SpeechBinding/ iOS binding for the Swift speech XCFramework
 native/
   C/, Cpp/                  Native text utilities
-  Swift/                    Swift Package for native iOS speech recognition
+  Swift/                    Swift Package and Objective-C bridge for iOS speech
 Dockerfile                  Container image for the API and web client
 compose.yaml                Local container orchestration
 ```
@@ -93,7 +94,7 @@ If not configured, `/assist` returns `503` and the UI explains that AI help is u
 
 ## Swift iOS speech module
 
-A standalone Swift Package using Apple Speech and AVFoundation is in `native/Swift`. It needs `NSMicrophoneUsageDescription` and `NSSpeechRecognitionUsageDescription` in the iOS host app's `Info.plist`. See `native/Swift/README.md` for integration details. The current MAUI project does not compile Swift files automatically; a native bridge or iOS host integration is still needed before the package is callable from MAUI.
+The Swift Speech package now includes an Objective-C-compatible bridge and a .NET iOS binding project. On macOS with Xcode, run `bash native/Swift/scripts/build-xcframework.sh`, then build the MAUI app for `net8.0-ios`. The MAUI project automatically enables the binding when the generated XCFramework exists. The native **Nói để nhập** control requests speech and microphone access and places recognized text in the source field. See `native/Swift/README.md` for build details and platform limitations. The generated XCFramework is a local build artifact and is not committed.
 
 ## Run the mobile app
 

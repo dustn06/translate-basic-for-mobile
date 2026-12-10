@@ -1,16 +1,27 @@
 # Native iOS speech module (Swift)
 
-This Swift Package provides microphone dictation using Apple's Speech and AVFoundation frameworks. It can be added to an iOS host app in Xcode via **File → Add Package Dependencies** using this repository's `native/Swift` directory, or built as a package from that directory.
+This Swift Package provides microphone dictation using Apple's Speech and AVFoundation frameworks. The Objective-C-compatible `TranslateBasicSpeechBridge` wraps the package service for a .NET iOS binding. The MAUI app exposes a **Nói để nhập** button when the generated binding is present.
 
-Add these permission descriptions to the host app's `Info.plist` before calling `SpeechToTextService`:
+## Build and enable the MAUI binding
 
-```xml
-<key>NSMicrophoneUsageDescription</key>
-<string>Record speech so the app can transcribe text for translation.</string>
-<key>NSSpeechRecognitionUsageDescription</key>
-<string>Convert speech to text so it can be translated.</string>
+The XCFramework must be built on macOS with Xcode. From the repository root run:
+
+```bash
+bash native/Swift/scripts/build-xcframework.sh
 ```
 
-Call `start(localeIdentifier:onResult:onError:)` with a locale such as `en-US` or `vi-VN`. The iOS Speech framework determines available recognition locales; availability and whether recognition runs on-device depend on the device, locale, and iOS configuration. Stop capture with `stop()`.
+This creates `native/Swift/artifacts/TranslateBasicSpeech.xcframework` for iOS devices and simulators. Then build the MAUI app for iOS on a Mac with the .NET iOS workload:
 
-The current .NET MAUI app does not automatically compile Swift source files. This is a separate native iOS package that needs a host-app bridge (for example, an XCFramework/binding or a native iOS host integration) before it can be called from MAUI. It does not provide AI itself; AI translation guidance is an optional server-side Azure OpenAI integration documented in the root README.
+```bash
+dotnet build src/TranslateBasic.Mobile/TranslateBasic.Mobile.csproj -f net8.0-ios
+```
+
+The MAUI project conditionally references `src/TranslateBasic.SpeechBinding` when that XCFramework exists. Without it, Android, Mac Catalyst, and ordinary MAUI builds remain independent of the iOS binding. Generated artifacts are intentionally not committed; build the framework locally or in a macOS CI job before producing the iOS app.
+
+The host app's `Platforms/iOS/Info.plist` declares `NSMicrophoneUsageDescription` and `NSSpeechRecognitionUsageDescription`. The user must grant both permissions, and Apple Speech recognition availability varies by locale, device, and network conditions.
+
+## Using the package directly in Xcode
+
+The Swift Package can also be added to an iOS host app in Xcode via **File → Add Package Dependencies** using this repository URL and the `native/Swift` package path.
+
+The public service supports BCP-47 locale identifiers such as `en-US` and `vi-VN`. Results include partial and final transcripts. The iOS Speech framework determines available locales and whether recognition runs on-device or uses Apple's service.

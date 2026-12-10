@@ -1,83 +1,78 @@
 # translate-basic-for-mobile
 
-Un exemple d’application mobile de traduction, construit avec une application **C# .NET MAUI**, une API **C# ASP.NET Core** intégrée à Azure Translator et des bibliothèques natives **C/C++**.
+A mobile translation app built with **.NET MAUI**, an **ASP.NET Core API**, Azure Translator, and native C/C++ utilities. The repository also includes a TypeScript-powered responsive web interface served by the API.
 
-> Il s’agit d’une plateforme initiale exécutable et extensible, mais pas d’un système de traduction entièrement hors ligne. Les capacités de traduction dépendent d’Azure Translator et des langues prises en charge par ce service.
+> Translation availability depends on the configured provider and its subscription. This project does not use Google Translate and does not promise parity with Google's language list. The web app loads the provider's current translation languages dynamically.
 
-## Structure du projet
+## Project structure
 
 ```text
 src/
-  TranslateBasic.Api/       API ASP.NET Core ; conserve la clé Azure côté serveur
-  TranslateBasic.Mobile/    Application .NET MAUI pour Android/iOS/macOS
+  TranslateBasic.Api/       ASP.NET Core API and hosted web client
+    web/src/app.ts          TypeScript web application source
+    wwwroot/                Static web client served by ASP.NET Core
+  TranslateBasic.Mobile/    .NET MAUI app for Android/iOS/Mac Catalyst
 native/
-  C/                        Fonctions C pour traiter les espaces ASCII
-  Cpp/                      Wrapper C++ appelant la bibliothèque C
+  C/                        Native C text utilities
+  Cpp/                      C++ wrapper and smoke test
 ```
 
-## Exécuter l’API
+## Run the API and web app
 
-Installez le SDK .NET 8. Créez une ressource Azure Translator et configurez les variables d’environnement suivantes sur la machine exécutant l’API :
+Install the .NET 8 SDK. Create an Azure Translator resource and configure the following environment variables on the API host:
 
 ```bash
-# Linux/macOS
-export AZURE_TRANSLATOR_KEY="<votre-clé>"
-export AZURE_TRANSLATOR_REGION="<région-de-votre-ressource>"
+export AZURE_TRANSLATOR_KEY="<your-key>"
+export AZURE_TRANSLATOR_REGION="<your-resource-region>"
 export AZURE_TRANSLATOR_ENDPOINT="https://api.cognitive.microsofttranslator.com/translate"
 dotnet run --project src/TranslateBasic.Api --urls http://0.0.0.0:5080
 ```
 
-PowerShell :
+Open `http://localhost:5080` to use the web interface. `GET /languages` returns the translation languages offered by Azure Translator, and `POST /translate` performs translations. `auto` is supported for source-language detection. The Azure key remains on the server and is never sent to the browser or mobile client.
 
-```powershell
-$env:AZURE_TRANSLATOR_KEY = "<votre-clé>"
-$env:AZURE_TRANSLATOR_REGION = "<région-de-votre-ressource>"
-$env:AZURE_TRANSLATOR_ENDPOINT = "https://api.cognitive.microsofttranslator.com/translate"
-dotnet run --project src/TranslateBasic.Api --urls http://0.0.0.0:5080
+Optional: set `AZURE_TRANSLATOR_LANGUAGES_ENDPOINT` if your deployment uses a custom Azure-compatible languages endpoint. The endpoint must expose the Azure Translator `languages` response format.
+
+## TypeScript web client
+
+The checked-in static app runs without a Node.js server. TypeScript source is in `src/TranslateBasic.Api/web/src/app.ts`, and the browser-ready output is served from `src/TranslateBasic.Api/wwwroot/app.js`. To rebuild after editing the TypeScript source:
+
+```bash
+cd src/TranslateBasic.Api/web
+npm install
+npm run build
 ```
 
-Ne validez jamais la clé Azure dans Git et ne l’intégrez pas dans l’application mobile. L’API doit utiliser HTTPS en production ; la commande HTTP ci-dessus est destinée uniquement au développement local.
+The responsive interface includes dynamic provider-supported language selection, source auto-detection, language swap, local recent-history storage, copy, speech synthesis, character limits, and keyboard translation (`Ctrl/⌘ + Enter`). History is stored in the browser's local storage.
 
-## Exécuter l’application mobile
+## Run the mobile app
 
-Ouvrez `src/TranslateBasic.Mobile/TranslateBasic.Mobile.csproj` dans Visual Studio avec la charge de travail .NET MAUI installée. Sélectionnez Android ou iOS, puis lancez l’application. Configurez dans l’application l’URL de l’API afin qu’elle pointe vers le serveur API :
+Open `src/TranslateBasic.Mobile/TranslateBasic.Mobile.csproj` in Visual Studio with the .NET MAUI workload installed. Select Android, iOS, or Mac Catalyst and run the app. Use `http://10.0.2.2:5080` for the Android emulator or the API host's LAN address on a physical device. Use HTTPS for production deployments.
 
-- Émulateur Android : `http://10.0.2.2:5080`
-- Téléphone physique : `http://<adresse-IP-LAN-de-la-machine-API>:5080`
-
-Pour les versions de publication, utilisez une URL API HTTPS adaptée. Cet exemple ne stocke pas la clé Azure sur l’appareil.
-
-## API
+## API example
 
 `POST /translate`
 
 ```json
 {
   "text": "Xin chao",
-  "sourceLanguage": "vi",
+  "sourceLanguage": "auto",
   "targetLanguage": "en"
 }
 ```
 
-Utilisez `auto` comme `sourceLanguage` pour demander à Azure de détecter automatiquement la langue source. Exemple de résultat :
+Example response:
 
 ```json
 { "translatedText": "Hello" }
 ```
 
-## Compiler la bibliothèque C/C++
+## Build native C/C++ utilities
 
-CMake et un compilateur C/C++ sont nécessaires :
+Requires CMake and a C/C++ compiler:
 
 ```bash
 cmake -S native -B native/build
 cmake --build native/build
 ```
 
-La bibliothèque C++ utilise la fonction de suppression des espaces de la bibliothèque C. Il s’agit d’un exemple natif autonome qui n’est pas encore relié à l’application MAUI.
-
-## Limitations et améliorations futures
-
-- Les langues prises en charge et la qualité des traductions dépendent d’Azure Translator.
-- C et C++ fournissent actuellement des exemples natifs de traitement de chaînes ; les appels de traduction sont gérés par l’API C#.
-- Les évolutions possibles comprennent la reconnaissance vocale, la synthèse vocale, l’historique des traductions, l’authentification, la limitation du débit et les tests automatisés.
+The C++ wrapper uses the C whitespace helper. These native examples are not yet integrated with the MAUI app.

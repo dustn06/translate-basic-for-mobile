@@ -1,5 +1,9 @@
 using System.IO;
+using System.Text.Json;
 using TranslateBasic.Mobile.Services;
+#if ANDROID
+using TranslateBasic.Mobile.Platforms.Android;
+#endif
 
 namespace TranslateBasic.Mobile;
 
@@ -14,7 +18,46 @@ public sealed class MainPage : ContentPage
         BackgroundColor = Color.FromArgb("#10131C");
         Content = new Grid { Children = { _webView, _loading } };
         _webView.Navigated += (_, _) => _loading.IsVisible = false;
+        _webView.Navigating += OnWebViewNavigating;
         Loaded += async (_, _) => await LoadAssistantAsync();
+    }
+
+    private async void OnWebViewNavigating(object? sender, WebNavigatingEventArgs e)
+    {
+        if (!Uri.TryCreate(e.Url, UriKind.Absolute, out var uri) || uri.Scheme != "translator") return;
+        e.Cancel = true;
+        try
+        {
+            string? dataUrl = null;
+#if ANDROID
+            if (uri.Host == "screen")
+                dataUrl = await MainActivity.Current.CaptureScreenAsync();
+            else if (uri.Host == "camera")
+                dataUrl = await CaptureCameraAsync();
+#endif
+            if (string.IsNullOrEmpty(dataUrl))
+            {
+                await _webView.EvaluateJavaScriptAsync("window.onNativeCaptureError?.('Đã hủy thao tác hoặc thiết bị chưa hỗ trợ tính năng này.')");
+                return;
+            }
+            var encoded = JsonSerializer.Serialize(dataUrl);
+            await _webView.EvaluateJavaScriptAsync($"window.onNativeCapture?.({JsonSerializer.Serialize(uri.Host)}, {encoded})");
+        }
+        catch (Exception exception)
+        {
+            var message = JsonSerializer.Serialize(exception.Message);
+            await _webView.EvaluateJavaScriptAsync($"window.onNativeCaptureError?.({message})");
+        }
+    }
+
+    private static async Task<string?> CaptureCameraAsync()
+    {
+        var photo = await MediaPicker.Default.CapturePhotoAsync(new MediaPickerOptions { Title = "Chụp ảnh để dịch" });
+        if (photo is null) return null;
+        await using var stream = await photo.OpenReadAsync();
+        using var buffer = new MemoryStream();
+        await stream.CopyToAsync(buffer);
+        return $"data:{photo.ContentType ?? "image/jpeg"};base64,{Convert.ToBase64String(buffer.ToArray())}";
     }
 
     private async Task LoadAssistantAsync()

@@ -1,0 +1,22 @@
+# Git and IDE metadata
+.git
+.github
+.vs
+.vscode
+.idea
+
+# Build outputs and package caches
+**/bin
+**/obj
+**/node_modules
+**/coverage
+**/TestResults
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+**/secrets
+
+# Native build output (not needed by the API image)
+native/build

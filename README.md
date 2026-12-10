@@ -15,9 +15,44 @@ src/
 native/
   C/, Cpp/                  Native text utilities
   Swift/                    Swift Package for native iOS speech recognition
+Dockerfile                  Container image for the API and web client
+compose.yaml                Local container orchestration
 ```
 
-## Run the API and web app
+## Run with Docker Compose
+
+Install Docker with the Compose plugin. Provide the required Azure Translator credentials through your shell or a local `.env` file in the repository root. Do not commit `.env` or provider keys.
+
+```dotenv
+AZURE_TRANSLATOR_KEY=your-translator-key
+AZURE_TRANSLATOR_REGION=your-resource-region
+# Optional: enables the AI help button when all three Azure OpenAI values are configured.
+AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com/
+AZURE_OPENAI_DEPLOYMENT=your-deployment-name
+AZURE_OPENAI_KEY=your-server-side-key
+```
+
+Start the API and web client:
+
+```bash
+docker compose up --build
+```
+
+Open `http://localhost:5080`. To use another host port, set `TRANSLATE_PORT` (for example, `TRANSLATE_PORT=8085 docker compose up --build`). The container listens on port 8080 internally and runs as the non-root application user supplied by the official .NET runtime image.
+
+The compose configuration requires `AZURE_TRANSLATOR_KEY` and `AZURE_TRANSLATOR_REGION`. AI credentials are optional; without them, the `/assist` endpoint responds that AI assistance is not configured. For production, provide secrets through your deployment platform's secret manager instead of a committed `.env` file, terminate HTTPS at a trusted reverse proxy or platform ingress, and restrict network access as appropriate.
+
+To build and run without Compose:
+
+```bash
+docker build -f Dockerfile -t translate-basic-api .
+docker run --rm -p 5080:8080 \
+  -e AZURE_TRANSLATOR_KEY="$AZURE_TRANSLATOR_KEY" \
+  -e AZURE_TRANSLATOR_REGION="$AZURE_TRANSLATOR_REGION" \
+  translate-basic-api
+```
+
+## Run the API without Docker
 
 Install the .NET 8 SDK. Create an Azure Translator resource and configure the API host:
 
@@ -44,7 +79,7 @@ The responsive interface includes dynamic language selection, source auto-detect
 
 ## Optional AI translation assistance
 
-The **AI help** button asks for a concise explanation of nuance and natural alternatives for the current translation using an Azure OpenAI deployment. Configure these environment variables on the API server; the API key is never sent to the browser:
+The **AI help** button asks for a concise explanation of nuance and natural alternatives for the current translation using an Azure OpenAI deployment. Configure these environment variables on the API server:
 
 ```bash
 export AZURE_OPENAI_ENDPOINT="https://<resource-name>.openai.azure.com/"
